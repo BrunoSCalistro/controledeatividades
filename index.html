@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Entregas e Vistos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff9900">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entregas">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--text:#1f2a30;--muted:#5f6f78;--line:#d5dde2;--brand:#45818e;--accent:#ff9900;--ok:#11a711;--okbg:#e6f6e6;--no:#d93025;--nobg:#fdeceb;--na:#5f6f78;--nabg:#eceff1;--warn:#e65100}
+@media(prefers-color-scheme:dark){:root{--bg:#12181b;--card:#1b2428;--text:#e8eef1;--muted:#9db0ba;--line:#33434b;--brand:#6ba9b8;--ok:#6fdc6f;--okbg:#1c331c;--no:#ff8a80;--nobg:#3a1f1d;--na:#9db0ba;--nabg:#26323a;--warn:#ffab70}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:var(--accent);color:#1f1300;display:flex;align-items:center;gap:6px;padding:12px 14px}
+header h1{margin:0;font-size:1.1rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#back{font:inherit;font-size:1.8rem;line-height:1;background:none;border:0;color:inherit;padding:0 8px 2px 0;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:12px 14px 80px}
+button{font:inherit;cursor:pointer}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:14px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none;font:inherit;text-align:left}
+.item small{display:block;color:var(--muted);margin-top:3px;font-size:.78rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs a{text-align:center;padding:10px 4px;border-radius:10px;border:2px solid var(--brand);color:var(--brand);font-weight:bold;text-decoration:none;font-size:.9rem}
+.tabs a.on{background:var(--brand);color:#fff}
+.pri{background:var(--brand);color:var(--bg);border:0;border-radius:10px;padding:12px 16px;font-weight:bold}
+.ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px 13px}
+.danger{color:var(--no)}
+.fab{width:100%;margin:4px 0 12px}
+.muted{color:var(--muted);font-size:.82rem;margin:6px 0}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+main textarea,.mx{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+main textarea{width:100%;margin:8px 0 0}
+.mx{width:72px;text-align:center}
+dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,420px);background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 10px;font-size:1.1rem}
+dialog label{display:block;font-size:.8rem;font-weight:bold;margin-bottom:10px}
+dialog input,dialog select,dialog textarea{display:block;width:100%;font:inherit;font-size:1rem;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.lk{flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;color:inherit;text-decoration:none}
+.del{margin-right:10px;flex:none}
+.chk{padding:0;min-height:58px;font-size:1.05rem;overflow:hidden}
+.chk .nm{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:56px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.chk .nm small{margin-top:2px;color:var(--warn);font-weight:bold}
+.adjb{align-self:stretch;width:54px;border:0;border-left:1px solid var(--line);background:none;color:var(--text);font-size:1.4rem;font-weight:bold}
+.chip.w{background:var(--nabg);color:var(--warn)}
+.bd{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:bold;flex:none}
+.chk.e{background:var(--okbg);border-color:var(--ok)}.chk.e .bd{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.chk.n{background:var(--nobg);border-color:var(--no)}.chk.n .bd{background:var(--no);color:var(--bg);border-color:var(--no)}
+.chk.d{background:var(--nabg)}.chk.d .bd{background:var(--na);color:var(--bg);border-color:var(--na)}
+.sum{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chip{padding:4px 10px;border-radius:99px;font-size:.8rem;font-weight:bold;background:var(--nabg);color:var(--muted)}
+.chip.e{background:var(--okbg);color:var(--ok)}.chip.n{background:var(--nobg);color:var(--no)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:.78rem;color:var(--muted)}td.c,th.c{text-align:center}
+.nota{font-weight:bold;text-align:center;font-size:1.05rem}.nota.ok{color:var(--ok)}.nota.wn{color:var(--warn)}.nota.no{color:var(--no)}
+header h1{min-width:0}
+.pill{display:flex;align-items:center;gap:5px;border:0;border-radius:99px;padding:6px 10px;font-size:.72rem;font-weight:bold;background:rgba(255,255,255,.9);color:#5f6f78;white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.on{color:#0a6b0a}.pill.err{color:#b3261e}.pill.sync{color:#1a56b0}.pill.sync .dot{animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pill.sync .dot{animation:none}}
+.sv{border:0;border-radius:8px;padding:7px 10px;font-weight:bold;font-size:.78rem;background:#1f1300;color:#fff;white-space:nowrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#1f2a30;color:#fff;padding:10px 16px;border-radius:10px;font-size:.88rem;z-index:20;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><button id="back" hidden aria-label="Voltar">‹</button><h1 id="title">Entregas e Vistos</h1>
+  <button id="drive-status" class="pill off" type="button" title="Google Drive"><span class="dot"></span><span id="drive-label">Conectar</span></button>
+  <button id="savebtn" class="sv" type="button">💾 Salvar</button></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+var KEY='acomp-entregas-v1';
+var TIPOS=['Trabalho','Visto no Caderno','Atividade em Aula','Outro'];
+var ATRASO=3; // pontos descontados por entrega fora do prazo
+var ST={e:['✔','Entregou'],n:['✘','Não entregou'],d:['–','Dispensado']};
+// Para que os professores só precisem entrar com o Google, cole aqui o ID do cliente (Client ID)
+// criado no Google Cloud Console. Se deixar vazio, o app pede o ID na primeira conexão.
+var DEFAULT_CLIENT_ID='';
+var deferred=null;
+function lget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function norm(d){if(!d||!d.turmas)d={turmas:[],atividades:[]};d.atividades=d.atividades||[];d.cfg=d.cfg||{};d.cfg.notaMax=d.cfg.notaMax||10;return d}
+var db=(function(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}return norm(d)})();
+function save(){
+  db.atualizadoEm=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Não foi possível salvar neste aparelho. Verifique o espaço e as permissões do navegador.')}
+  lset('drive_dirty','1');scheduleDrive()}
+function setDb(d){db=norm(d);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}lset('drive_dirty',null)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function $(s,r){return (r||document).querySelector(s)}
+function add(e,c){if(c==null||c===false)return;if(Array.isArray(c))c.forEach(function(x){add(e,x)});else e.appendChild(c.nodeType?c:document.createTextNode(c))}
+function h(t,a){var e=document.createElement(t);a=a||{};
+  for(var k in a){if(k==='class')e.className=a[k];else if(k==='value')e.value=a[k];else if(k.indexOf('on')===0)e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k])}
+  for(var i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function f1(n){return n.toFixed(1).replace('.',',')}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dt(s){return s?s.slice(8)+'/'+s.slice(5,7):''}
+function getT(id){return db.turmas.filter(function(t){return t.id===id})[0]}
+function getA(id){return db.atividades.filter(function(a){return a.id===id})[0]}
+function acts(tid){return db.atividades.filter(function(a){return a.turmaId===tid})}
+function sortAl(t){return t.alunos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR')})}
+function counts(a,t){var c={e:0,n:0,d:0,p:0};t.alunos.forEach(function(s){var m=a.marcas[s.id];if(m)c[m]++;else c.p++});return c}
+function head(title,back){$('#title').textContent=title;var b=$('#back');b.hidden=!back;b.onclick=function(){location.hash=back}}
+function dl(name,type,text){var a=h('a',{href:URL.createObjectURL(new Blob([text],{type:type})),download:name});document.body.appendChild(a);a.click();a.remove()}
+
+function form(title,fields,ok,label,intro){
+  var d=$('#dlg');d.innerHTML='';
+  var f=h('form',{method:'dialog'},h('h2',{},title));if(intro)f.appendChild(intro);
+  fields.forEach(function(x){var inp;
+    if(x.opts){inp=h('select',{id:'f_'+x.id});x.opts.forEach(function(o){var op=h('option',{value:o[0]},o[1]);if(String(o[0])===String(x.v))op.selected=true;inp.appendChild(op)})}
+    else{inp=h('input',{id:'f_'+x.id,type:x.type||'text',placeholder:x.ph||''});inp.value=x.v==null?'':x.v}
+    f.appendChild(h('label',{},x.l,inp))});
+  f.appendChild(h('div',{class:'row'},h('button',{type:'button',class:'ghost',onclick:function(){d.close()}},'Cancelar'),h('button',{type:'submit',class:'pri'},label||'Salvar')));
+  f.addEventListener('submit',function(e){e.preventDefault();var v={};fields.forEach(function(x){v[x.id]=$('#f_'+x.id,f).value});if(ok(v)!==false)d.close()});
+  d.appendChild(f);d.showModal();var i=f.querySelector('input');if(i&&!i.value)i.focus()}
+
+function route(){
+  var p=location.hash.replace(/^#\/?/,'').split('/');$('#app').innerHTML='';window.scrollTo(0,0);
+  if(p[0]==='t'&&getT(p[1]))return viewTurma(getT(p[1]),p[2]||'atividades');
+  if(p[0]==='a'&&getA(p[1]))return viewChecks(getA(p[1]));
+  viewHome()}
+
+/* ---------- Início: turmas ---------- */
+function afterDelete(){if(/^#?\/?$/.test(location.hash))route();else location.hash='#/'}
+function delTurma(t){
+  if(!confirm('Excluir a turma "'+t.nome+'" com '+t.alunos.length+' alunos e '+acts(t.id).length+' atividades? Não é possível desfazer.'))return;
+  db.atividades=db.atividades.filter(function(a){return a.turmaId!==t.id});db.turmas=db.turmas.filter(function(x){return x!==t});save();afterDelete()}
+function delAtiv(a){
+  if(!confirm('Excluir a atividade "'+a.titulo+'" e todas as suas marcações? Não é possível desfazer.'))return;
+  db.atividades=db.atividades.filter(function(x){return x!==a});save();
+  if(/^#\/a\//.test(location.hash))location.hash='#/t/'+a.turmaId;else route()}
+function tiposFor(a){var l=TIPOS.slice();if(a&&l.indexOf(a.tipo)<0)l.push(a.tipo);return l.map(function(x){return [x,x]})}
+function viewHome(){
+  head('Entregas e Vistos',null);var app=$('#app');
+  app.appendChild(h('button',{class:'pri fab',onclick:function(){form('Nova turma',[{id:'n',l:'Nome da turma',ph:'Ex.: 2º A – Matemática'}],function(v){if(!v.n.trim())return false;db.turmas.push({id:uid(),nome:v.n.trim(),alunos:[]});save();route()},'Criar turma')}},'+ Nova turma'));
+  if(!db.turmas.length)app.appendChild(h('p',{class:'empty'},'Nenhuma turma ainda. Crie a primeira e depois cadastre os alunos.'));
+  db.turmas.forEach(function(t){app.appendChild(h('div',{class:'item',style:'padding:0'},
+    h('a',{class:'lk',href:'#/t/'+t.id},h('div',{},t.nome,h('small',{},t.alunos.length+' alunos, '+acts(t.id).length+' atividades')),'›'),
+    h('button',{class:'ghost danger del','aria-label':'Excluir turma',onclick:function(){delTurma(t)}},'🗑')))});
+  var inp=h('input',{type:'file',accept:'application/json,.json',hidden:'',onchange:importBk});
+  app.appendChild(h('div',{class:'card',style:'margin-top:18px'},h('b',{},'Cópia de segurança'),
+    h('p',{class:'muted'},'Os dados ficam neste aparelho e, se você entrar com o Google (botão no topo), também no seu Google Drive. Você ainda pode exportar um arquivo de backup.'),
+    h('div',{class:'row',style:'justify-content:flex-start'},h('button',{class:'ghost',onclick:function(){dl('backup-entregas-'+today()+'.json','application/json',JSON.stringify(db))}},'Exportar'),h('button',{class:'ghost',onclick:function(){inp.click()}},'Importar'),inp)));
+  var ib=h('button',{class:'pri',id:'install',style:'margin-top:14px;display:'+(deferred?'inline-block':'none'),onclick:function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;ib.style.display='none'})}},'📲 Instalar no celular');
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone){app.appendChild(h('div',{style:'text-align:center'},ib));
+    if(/iphone|ipad|ipod/i.test(navigator.userAgent))app.appendChild(h('p',{class:'muted',style:'text-align:center'},'No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.'))}
+  app.appendChild(h('p',{class:'muted',style:'text-align:center;margin-top:18px'},h('a',{href:'privacy.html',style:'color:inherit'},'Política de Privacidade')));
+}
+function importBk(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d.turmas||!d.atividades)throw 0;
+    if(confirm('Isto substitui TODOS os dados atuais deste aparelho. Continuar?')){db=norm(d);save();route()}}
+    catch(x){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+
+/* ---------- Turma ---------- */
+function viewTurma(t,tab){
+  head(t.nome,'#/');var app=$('#app');var tabs=h('div',{class:'tabs'});
+  [['atividades','Atividades'],['alunos','Alunos'],['notas','Notas']].forEach(function(x){tabs.appendChild(h('a',{href:'#/t/'+t.id+'/'+x[0],class:tab===x[0]?'on':''},x[1]))});
+  app.appendChild(tabs);
+  ({atividades:tabAtiv,alunos:tabAlunos,notas:tabNotas}[tab]||tabAtiv)(t,app)}
+
+function tabAtiv(t,app){
+  app.appendChild(h('button',{class:'pri fab',onclick:function(){if(!t.alunos.length){alert('Cadastre os alunos da turma primeiro, na aba Alunos.');return}formAtiv(t,null)}},'+ Nova atividade'));
+  var l=acts(t.id).sort(function(a,b){return (b.data||'').localeCompare(a.data||'')});
+  if(!l.length)app.appendChild(h('p',{class:'empty'},'Nenhuma atividade ainda. Cadastre um trabalho, prova ou visto para marcar quem entregou.'));
+  l.forEach(function(a){var c=counts(a,t);
+    app.appendChild(h('div',{class:'item',style:'padding:0'},
+      h('a',{class:'lk',href:'#/a/'+a.id},h('div',{},a.titulo,h('small',{},a.tipo+', '+a.tri+'º tri, peso '+f1(a.peso).replace(',0','')+(a.data?', '+dt(a.data):''))),
+        h('div',{class:'muted',style:'text-align:right'},'✔ '+c.e+'/'+t.alunos.length,c.p?h('small',{},c.p+' pendentes'):'')),
+      h('button',{class:'ghost danger del','aria-label':'Excluir atividade',onclick:function(){delAtiv(a)}},'🗑')))})}
+
+function formAtiv(t,a){
+  form(a?'Editar atividade':'Nova atividade',[
+    {id:'t',l:'Título',v:a&&a.titulo,ph:'Ex.: Lista de exercícios 3'},
+    {id:'k',l:'Tipo',v:a?a.tipo:TIPOS[0],opts:tiposFor(a)},
+    {id:'r',l:'Trimestre',v:a?a.tri:(db.cfg.tri||1),opts:[[1,'1º trimestre'],[2,'2º trimestre'],[3,'3º trimestre']]},
+    {id:'p',l:'Peso',v:a?a.peso:1,opts:[[0.5,'0,5 (menor)'],[1,'1 (normal)'],[2,'2 (maior)'],[3,'3 (muito maior)']]},
+    {id:'d',l:'Data',type:'date',v:a?a.data:today()}],
+  function(v){if(!v.t.trim())return false;
+    var o=a||{id:uid(),turmaId:t.id,marcas:{},aj:{}};
+    o.titulo=v.t.trim();o.tipo=v.k;o.tri=+v.r;o.peso=parseFloat(v.p)||1;o.data=v.d;db.cfg.tri=o.tri;
+    if(!a)db.atividades.push(o);save();
+    if(a)route();else location.hash='#/a/'+o.id},a?'Salvar':'Criar e marcar')}
+
+function tabAlunos(t,app){
+  var ta=h('textarea',{rows:'4',placeholder:'Cole ou digite os nomes, um por linha'});
+  app.appendChild(h('div',{class:'card',style:'margin-bottom:12px'},h('b',{},'Adicionar alunos'),ta,
+    h('div',{class:'row'},h('button',{class:'pri',onclick:function(){var n=0;ta.value.split('\n').forEach(function(x){x=x.trim();if(x){t.alunos.push({id:uid(),nome:x});n++}});if(n){save();route()}}},'Adicionar'))));
+  var l=sortAl(t);app.appendChild(h('p',{class:'muted'},l.length+' alunos'));
+  l.forEach(function(s){
+    app.appendChild(h('div',{class:'item'},h('span',{},s.nome),h('span',{style:'display:flex;gap:6px'},
+      h('button',{class:'ghost','aria-label':'Renomear',onclick:function(){form('Renomear aluno',[{id:'n',l:'Nome',v:s.nome}],function(v){if(!v.n.trim())return false;s.nome=v.n.trim();save();route()})}},'✎'),
+      h('button',{class:'ghost danger','aria-label':'Remover',onclick:function(){if(confirm('Remover '+s.nome+' e as marcações dele(a)?')){t.alunos=t.alunos.filter(function(x){return x!==s});acts(t.id).forEach(function(a){delete a.marcas[s.id];if(a.aj)delete a.aj[s.id]});save();route()}}},'✕'))))});
+  app.appendChild(h('div',{class:'row',style:'justify-content:center;margin-top:18px'},
+    h('button',{class:'ghost',onclick:function(){form('Renomear turma',[{id:'n',l:'Nome',v:t.nome}],function(v){if(!v.n.trim())return false;t.nome=v.n.trim();save();route()})}},'Renomear turma'),
+    h('button',{class:'ghost danger',onclick:function(){delTurma(t)}},'Excluir turma')))}
+
+/* ---------- Notas (Participação, Assiduidade e Comprometimento) ---------- */
+function score(a,sid){var m=a.marcas[sid];if(m==='n')return 0;if(m!=='e')return null;var x=(a.aj&&a.aj[sid])||{};return Math.max(0,10-(x.t?ATRASO:0)-(x.m||0))}
+function calc(t,tri){
+  return sortAl(t).map(function(s){var pe=0,pc=0,e=0,c=0,at=0,mf=0;
+    acts(t.id).forEach(function(a){if(a.tri!==tri)return;var sc=score(a,s.id);if(sc==null)return;
+      pe+=a.peso*sc;pc+=a.peso;c++;
+      if(a.marcas[s.id]==='e'){e++;var x=(a.aj&&a.aj[s.id])||{};if(x.t)at++;if(x.m)mf++}});
+    return {s:s,e:e,c:c,at:at,mf:mf,nota:pc?Math.round(pe/pc*db.cfg.notaMax)/10:null}})}
+function descNote(r){var l=[];if(r.at)l.push(r.at+(r.at>1?' atrasos':' atraso'));if(r.mf)l.push(r.mf+(r.mf>1?' mal feitas':' mal feita'));return l.length?h('small',{style:'display:block;color:var(--warn)'},l.join(', ')):''}
+
+function tabNotas(t,app){
+  var tri=db.cfg.tri||1,mxv=db.cfg.notaMax;
+  var sel=h('div',{class:'tabs'});
+  [1,2,3].forEach(function(n){sel.appendChild(h('a',{href:'#/t/'+t.id+'/notas',class:n===tri?'on':'',onclick:function(e){e.preventDefault();db.cfg.tri=n;save();route()}},n+'º tri'))});
+  app.appendChild(sel);
+  var mx=h('input',{class:'mx',inputmode:'decimal',value:String(mxv).replace('.',','),onchange:function(){var n=parseFloat(mx.value.replace(',','.'));if(n>0&&n<=100){db.cfg.notaMax=n;save()}route()}});
+  app.appendChild(h('p',{class:'muted'},'Nota máxima de Participação, Assiduidade e Comprometimento: ',mx));
+  var rows=calc(t,tri);
+  if(!rows.length){app.appendChild(h('p',{class:'empty'},'Cadastre alunos e atividades para ver as notas.'));return}
+  var tb=h('table',{},h('tr',{},h('th',{},'Aluno'),h('th',{class:'c'},'Entregas'),h('th',{class:'c'},'Nota')));
+  rows.forEach(function(r){var pct=r.nota==null?null:r.nota/db.cfg.notaMax;
+    tb.appendChild(h('tr',{},h('td',{},r.s.nome,descNote(r)),h('td',{class:'c'},r.c?r.e+'/'+r.c:'–'),h('td',{class:'nota '+(pct==null?'':pct<.5?'no':pct<.7?'wn':'ok')},r.nota==null?'–':f1(r.nota))))});
+  app.appendChild(tb);
+  app.appendChild(h('p',{class:'muted'},'Cada atividade vale 10 pontos: entregue no prazo = 10, não entregue = 0. Atraso desconta '+ATRASO+' pontos e atividade mal feita desconta de 1 a 4; os descontos se somam (mínimo 0). A nota é a média das atividades, ponderada pelos pesos, na escala da nota máxima. Pendentes e dispensados (–) não entram.'));
+  app.appendChild(h('div',{class:'row',style:'justify-content:center'},h('button',{class:'ghost',onclick:function(){
+    var L=['Aluno;Entregues;Contabilizadas;Atrasos;Mal feitas;Nota '+tri+'º tri'];
+    rows.forEach(function(r){L.push([r.s.nome.replace(/;/g,','),r.e,r.c,r.at,r.mf,r.nota==null?'':f1(r.nota)].join(';'))});
+    dl('participacao-'+t.nome.replace(/[^\w]+/g,'_')+'-'+tri+'tri.csv','text/csv;charset=utf-8','\ufeff'+L.join('\r\n'))}},'Exportar planilha (CSV)')))}
+
+/* ---------- Tela de checks ---------- */
+function adjust(a,s,done){var x=a.aj[s.id]||{};
+  form('Ajustes: '+s.nome,[
+    {id:'t',l:'Prazo',v:x.t?1:0,opts:[[0,'Entregou no prazo'],[1,'Entregou atrasado (−'+ATRASO+' pontos)']]},
+    {id:'m',l:'Qualidade',v:x.m||0,opts:[[0,'Normal'],[1,'Mal feita (−1 ponto)'],[2,'Mal feita (−2 pontos)'],[3,'Mal feita (−3 pontos)'],[4,'Mal feita (−4 pontos)']]}],
+    function(v){var n={};if(+v.t)n.t=1;if(+v.m)n.m=+v.m;if(n.t||n.m)a.aj[s.id]=n;else delete a.aj[s.id];save();done()},'Aplicar',
+    h('p',{class:'muted'},'A atividade vale 10 pontos. Os descontos se somam, com mínimo 0.'))}
+
+function viewChecks(a){
+  var t=getT(a.turmaId);head(a.titulo,'#/t/'+t.id);var app=$('#app');a.aj=a.aj||{};
+  app.appendChild(h('p',{class:'muted'},a.tipo+', '+a.tri+'º tri'+(a.data?', '+dt(a.data):'')+'. Toque no aluno para alternar: ✔ entregou, ✘ não entregou, – dispensado, em branco. Em quem entregou, o botão − lança atraso ou atividade mal feita.'));
+  var sum=h('div',{class:'sum'});app.appendChild(sum);
+  function paintSum(){var c=counts(a,t),at=0,mf=0;
+    t.alunos.forEach(function(s){var x=a.aj[s.id];if(a.marcas[s.id]==='e'&&x){if(x.t)at++;if(x.m)mf++}});
+    sum.innerHTML='';
+    [['e','✔ '+c.e],['n','✘ '+c.n],['d','– '+c.d],['p','Pendentes '+c.p]].concat(at?[['w','Atrasos '+at]]:[],mf?[['w','Mal feitas '+mf]]:[]).forEach(function(x){sum.appendChild(h('span',{class:'chip '+x[0]},x[1]))})}
+  function drawRow(row,s){
+    var m=a.marcas[s.id]||'',x=a.aj[s.id]||{},notes=[];
+    if(m==='e'){if(x.t)notes.push('Atrasou (−'+ATRASO+')');if(x.m)notes.push('Mal feita (−'+x.m+')')}
+    row.className='item chk '+m;row.innerHTML='';
+    row.appendChild(h('button',{class:'nm','aria-label':s.nome+': '+(m?ST[m][1]:'pendente'),onclick:function(){
+        var cur=a.marcas[s.id],nx=!cur?'e':cur==='e'?'n':cur==='n'?'d':null;
+        if(nx)a.marcas[s.id]=nx;else delete a.marcas[s.id];
+        if(nx!=='e')delete a.aj[s.id];
+        save();drawRow(row,s);paintSum()}},
+      h('span',{},s.nome,notes.length?h('small',{},notes.join(', ')):null),h('span',{class:'bd'},m?ST[m][0]:'')));
+    if(m==='e')row.appendChild(h('button',{class:'adjb','aria-label':'Atraso ou atividade mal feita: '+s.nome,onclick:function(){adjust(a,s,function(){drawRow(row,s);paintSum()})}},'−'))}
+  app.appendChild(h('button',{class:'pri fab',onclick:function(){t.alunos.forEach(function(s){if(!a.marcas[s.id])a.marcas[s.id]='e'});save();route()}},'Marcar todos os pendentes como ✔'));
+  var list=h('div',{});
+  sortAl(t).forEach(function(s){var row=h('div',{});drawRow(row,s);list.appendChild(row)});
+  app.appendChild(list);paintSum();
+  app.appendChild(h('div',{class:'row',style:'justify-content:center;margin-top:14px'},
+    h('button',{class:'ghost',onclick:function(){if(confirm('Limpar todas as marcações desta atividade?')){a.marcas={};a.aj={};save();route()}}},'Limpar marcas'),
+    h('button',{class:'ghost',onclick:function(){formAtiv(t,a)}},'Editar atividade'),
+    h('button',{class:'ghost danger',onclick:function(){delAtiv(a)}},'Excluir')))}
+
+/* ---------- Google Drive (login do próprio professor) ---------- */
+var DRIVE_FILE='entregas_vistos_dados.json',DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+var driveCid=lget('drive_client_id')||DEFAULT_CLIENT_ID,driveToken=null,driveExp=0,driveFileId=lget('drive_file_id');
+var driveBusy=false,driveAgain=false,driveTimer=null,toastT=null;
+function setDS(state,txt){$('#drive-status').className='pill '+state;$('#drive-label').textContent=txt}
+function toast(m,ms){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},ms||2800)}
+function fdt(ts){if(!ts)return 'sem data';var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function tokenOk(){return !!driveToken&&Date.now()<driveExp}
+function getToken(interactive){return new Promise(function(res,rej){
+  if(typeof google==='undefined'||!google.accounts){rej(new Error('offline'));return}
+  if(!driveCid){rej(new Error('cid'));return}
+  google.accounts.oauth2.initTokenClient({client_id:driveCid,scope:DRIVE_SCOPE,
+    callback:function(r){if(r.error){rej(new Error(r.error));return}
+      if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,DRIVE_SCOPE)){rej(new Error('scope'));return}
+      driveToken=r.access_token;driveExp=Date.now()+((+r.expires_in||3600)-60)*1000;res()},
+    error_callback:function(e){rej(new Error((e&&e.type)||'popup'))}
+  }).requestAccessToken({prompt:interactive?'':'none'})})}
+async function driveReq(url,opts){opts=opts||{};
+  var r=await fetch(url,Object.assign({},opts,{headers:Object.assign({Authorization:'Bearer '+driveToken},opts.headers||{})}));
+  if(!r.ok){if(r.status===401)driveToken=null;var reason='';
+    try{var j=await r.json();reason=(j.error&&((j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||j.error.status))||''}catch(x){}
+    var er=new Error(String(r.status));er.status=r.status;er.reason=reason;throw er}return r}
+function driveErrMsg(e){var c=e&&e.message;
+  if(c==='scope')return 'Faltou permissão: ao entrar no Google, marque a caixa que permite ver e criar arquivos no Drive.';
+  if(e&&e.status===403&&/accessNotConfigured|SERVICE_DISABLED/i.test(e.reason||''))return 'A Google Drive API não está ativada no projeto do Google Cloud. Ative em APIs e serviços > Biblioteca.';
+  if(e&&e.status===403)return 'O Google negou o acesso ao Drive (erro 403'+(e.reason?': '+e.reason:'')+'). Desconecte e entre de novo, marcando a permissão do Drive.';
+  if(e&&e.status===401)return 'Sua sessão com o Google expirou. Toque em Conectar para entrar de novo.';
+  if(c==='offline'||(e&&e.name==='TypeError'))return 'Sem conexão com a internet ou com o Google.';
+  return 'Erro ao falar com o Drive ('+c+(e&&e.reason?': '+e.reason:'')+').'}
+async function readRemote(fid){var r=await driveReq('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media');return await r.json()}
+async function uploadDrive(){
+  var content=JSON.stringify(db);
+  if(driveFileId){
+    try{await driveReq('https://www.googleapis.com/upload/drive/v3/files/'+driveFileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:content});return}
+    catch(e){if(e.message!=='404')throw e;driveFileId=null}}
+  var form=new FormData();
+  form.append('metadata',new Blob([JSON.stringify({name:DRIVE_FILE,mimeType:'application/json'})],{type:'application/json'}));
+  form.append('file',new Blob([content],{type:'application/json'}));
+  var r=await driveReq('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:form});
+  var d=await r.json();driveFileId=d.id;lset('drive_file_id',d.id)}
+
+/* Ao conectar: procura o arquivo do professor no Drive e decide entre carregar, enviar ou perguntar */
+async function syncOnConnect(){
+  var fid=driveFileId,remote=null;
+  if(fid){try{remote=await readRemote(fid)}catch(e){if(e.message==='404'){fid=null;driveFileId=null;lset('drive_file_id',null)}else throw e}}
+  if(!fid){
+    var r=await driveReq('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("name='"+DRIVE_FILE+"' and trashed=false")+'&orderBy=modifiedTime%20desc&fields=files(id)');
+    var j=await r.json();
+    if(j.files&&j.files.length){fid=j.files[0].id;driveFileId=fid;lset('drive_file_id',fid);remote=await readRemote(fid)}}
+  if(!remote||!remote.turmas){await uploadDrive();lset('drive_dirty',null);setDS('on','Salvo');return 'ok'}
+  var rt=remote.atualizadoEm||0,lt=db.atualizadoEm||0;
+  if(!db.turmas.length){setDb(remote);route();setDS('on','Salvo');toast('Dados carregados do seu Drive');return 'ok'}
+  if(rt===lt){lset('drive_dirty',null);setDS('on','Salvo');return 'ok'}
+  if(lt>rt){await uploadDrive();lset('drive_dirty',null);setDS('on','Salvo');return 'ok'}
+  if(!lget('drive_dirty')){setDb(remote);route();setDS('on','Salvo');toast('Dados atualizados a partir do Drive');return 'ok'}
+  setDS('err','Pendente');askConflict(remote);return 'wait'}
+
+function askConflict(remote){
+  var d=$('#dlg');d.innerHTML='';
+  d.appendChild(h('h2',{},'Dados diferentes encontrados'));
+  d.appendChild(h('p',{class:'muted'},'Drive: '+fdt(remote.atualizadoEm)+'. Este aparelho: '+fdt(db.atualizadoEm)+'. Escolha qual versão manter; a outra será substituída.'));
+  d.appendChild(h('div',{class:'row',style:'flex-direction:column'},
+    h('button',{class:'pri',onclick:function(){d.close();setDb(remote);route();setDS('on','Salvo')}},'Usar a versão do Drive'),
+    h('button',{class:'ghost',onclick:function(){d.close();flushDrive(true)}},'Manter a deste aparelho e enviar ao Drive')));
+  d.showModal()}
+
+async function flushDrive(manual){
+  clearTimeout(driveTimer);driveTimer=null;
+  if(driveBusy){driveAgain=true;return}
+  driveBusy=true;
+  try{
+    do{driveAgain=false;
+      if(!tokenOk())await getToken(false);
+      setDS('sync','Salvando');
+      var ts=db.atualizadoEm;
+      await uploadDrive();
+      if(db.atualizadoEm===ts)lset('drive_dirty',null);else driveAgain=true;
+    }while(driveAgain);
+    setDS('on','Salvo');if(manual)toast('Salvo no Drive ✔');
+  }catch(e){setDS('err','Pendente');$('#drive-status').title=driveErrMsg(e);if(manual)toast(driveErrMsg(e)+' Seus dados continuam salvos neste aparelho.',9000)}
+  finally{driveBusy=false}}
+
+/* Salvamento automático: chamado por save() a cada confirmação (agrupa toques seguidos) */
+function scheduleDrive(){
+  if(!lget('drive_on')||!driveCid)return;
+  setDS('sync','Salvando');clearTimeout(driveTimer);
+  driveTimer=setTimeout(function(){flushDrive(false)},1200)}
+
+async function connectDrive(interactive){
+  if(!driveCid){openSetup();return 'cid'}
+  setDS('sync','Conectando');
+  try{await getToken(interactive)}catch(e){
+    var on=lget('drive_on');setDS(on?'err':'off',on?'Pendente':'Conectar');
+    if(interactive&&e.message!=='popup_closed')toast(e.message==='offline'||e.message==='scope'?driveErrMsg(e):'Não foi possível entrar com o Google ('+e.message+').',8000);
+    return 'fail'}
+  lset('drive_on','1');
+  try{return await syncOnConnect()}
+  catch(e){setDS('err','Pendente');$('#drive-status').title=driveErrMsg(e);if(interactive)toast(driveErrMsg(e),9000);return 'fail'}}
+
+function openSetup(){
+  var intro=h('div',{},
+    h('p',{class:'muted'},'1. Acesse ',h('a',{href:'https://console.cloud.google.com/',target:'_blank',rel:'noopener'},'console.cloud.google.com'),' e crie um projeto.'),
+    h('p',{class:'muted'},'2. Em APIs e serviços > Biblioteca, ative a Google Drive API.'),
+    h('p',{class:'muted'},'3. Em Credenciais, crie um ID do cliente OAuth do tipo Aplicativo da Web. Em Origens JavaScript autorizadas, coloque o endereço do app só até o .io (ex.: https://usuario.github.io).'),
+    h('p',{class:'muted'},'4. Cole o ID do cliente abaixo.'));
+  form('Conectar ao Google Drive',[{id:'c',l:'ID do cliente (Client ID)',v:driveCid,ph:'xxxxx.apps.googleusercontent.com'}],
+    function(v){var id=v.c.trim();if(!id)return false;driveCid=id;lset('drive_client_id',id);connectDrive(true)},'Conectar',intro)}
+
+function pillClick(){
+  if(!driveCid){openSetup();return}
+  if(tokenOk()){if(confirm('Google Drive conectado. Desconectar? Os dados continuam neste aparelho.')){driveToken=null;lset('drive_on',null);setDS('off','Conectar')}return}
+  connectDrive(true)}
+async function saveClick(){
+  if(!tokenOk()){var st=await connectDrive(true);if(st!=='ok')return}
+  await flushDrive(true)}
+function initDrive(){
+  $('#drive-status').onclick=pillClick;$('#savebtn').onclick=saveClick;
+  if(!driveCid||!lget('drive_on')){setDS('off','Conectar');return}
+  setDS('sync','Conectando');var n=0;
+  (function wait(){if(typeof google!=='undefined'&&google.accounts)connectDrive(false);else if(++n<20)setTimeout(wait,500);else setDS('err','Pendente')})()}
+$('#drive-status').onclick=pillClick;$('#savebtn').onclick=saveClick;
+window.addEventListener('load',initDrive);
+window.addEventListener('online',function(){if(lget('drive_dirty'))scheduleDrive()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&driveTimer)flushDrive(false)});
+
+window.addEventListener('hashchange',route);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=$('#install');if(b)b.style.display='inline-block'});
+window.addEventListener('appinstalled',function(){var b=$('#install');if(b)b.style.display='none'});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+route();
+})();
+</script>
+</body>
+</html>
